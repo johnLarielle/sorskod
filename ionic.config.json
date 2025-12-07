@@ -1,0 +1,7 @@
+{
+  "name": "cS",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "vue-vite"
+}
