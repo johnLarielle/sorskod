@@ -1,9 +1,13 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'io.ionic.starter',
-  appName: 'cS',
-  webDir: 'dist'
+  appId: 'com.elibrary.app',
+  appName: 'eLibrary',
+  webDir: 'dist',
+  server: {
+    androidScheme: 'https',
+    cleartext: true
+  }
 };
 
 export default config;
