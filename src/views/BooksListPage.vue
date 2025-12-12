@@ -51,7 +51,7 @@
             <div class="actions">
               <ion-button size="small" @click="viewBook(book)">View</ion-button>
               <ion-button size="small" color="warning" @click="editBook(book.id!)">Edit</ion-button>
-              <ion-button size="small" color="danger" @click="confirmDelete(book)">Delete</ion-button>
+              <ion-button size="small" color="danger" @click="deleteBook(book.id!)">Delete</ion-button>
             </div>
           </ion-card-content>
         </ion-card>
@@ -86,7 +86,7 @@ import {
   toastController,
 } from '@ionic/vue';
 import { add } from 'ionicons/icons';
-import { getAllBooks, deleteBook, type Book } from '../services/api';
+import { getAllBooks, type Book } from '../services/api';
 
 const router = useRouter();
 const books = ref<Book[]>([]);
@@ -135,6 +135,7 @@ const truncate = (text: string, length: number): string => {
 
 const goToAddBook = () => router.push('/books/add');
 const editBook = (id: number) => router.push(`/books/edit/${id}`);
+const deleteBook = (id: number) => router.push(`/books/delete/${id}`);
 
 const viewBook = async (book: Book) => {
   let message = '';
@@ -148,40 +149,6 @@ const viewBook = async (book: Book) => {
     subHeader: `by ${book.author}`,
     message: message || 'No additional information available.',
     buttons: ['Close'],
-  });
-  await alert.present();
-};
-
-const confirmDelete = async (book: Book) => {
-  const alert = await alertController.create({
-    header: 'Delete Book',
-    message: `Delete "${book.title}"?`,
-    buttons: [
-      { text: 'Cancel', role: 'cancel' },
-      {
-        text: 'Delete',
-        role: 'destructive',
-        handler: async () => {
-          try {
-            await deleteBook(book.id!);
-            books.value = books.value.filter(b => b.id !== book.id);
-            const toast = await toastController.create({
-              message: 'Book deleted',
-              duration: 2000,
-              color: 'success',
-            });
-            await toast.present();
-          } catch (error) {
-            const toast = await toastController.create({
-              message: 'Failed to delete book',
-              duration: 2000,
-              color: 'danger',
-            });
-            await toast.present();
-          }
-        },
-      },
-    ],
   });
   await alert.present();
 };

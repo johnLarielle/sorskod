@@ -5,7 +5,7 @@
         <ion-buttons slot="start">
           <ion-back-button default-href="/books"></ion-back-button>
         </ion-buttons>
-        <ion-title>{{ isEditMode ? 'Edit Book' : 'Add Book' }}</ion-title>
+        <ion-title>Add Book</ion-title>
       </ion-toolbar>
     </ion-header>
     
@@ -62,7 +62,7 @@
           
           <div class="buttons">
             <ion-button expand="block" type="submit" :disabled="submitting">
-              {{ submitting ? 'Saving...' : (isEditMode ? 'Update' : 'Add') }}
+              {{ submitting ? 'Adding...' : 'Add Book' }}
             </ion-button>
             <ion-button expand="block" fill="outline" @click="handleCancel">
               Cancel
@@ -75,8 +75,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
+import { ref, reactive } from 'vue';
+import { useRouter } from 'vue-router';
 import {
   IonPage,
   IonHeader,
@@ -93,15 +93,10 @@ import {
   IonSelect,
   IonSelectOption,
   toastController,
-  loadingController,
 } from '@ionic/vue';
-import { getBook, createBook, updateBook, type Book } from '../services/api';
+import { createBook, type Book } from '../services/api';
 
 const router = useRouter();
-const route = useRoute();
-
-const isEditMode = computed(() => !!route.params.id);
-const bookId = computed(() => Number(route.params.id));
 
 const formData = reactive<Partial<Book>>({
   title: '',
@@ -114,27 +109,6 @@ const formData = reactive<Partial<Book>>({
 });
 
 const submitting = ref(false);
-
-onMounted(async () => {
-  if (isEditMode.value) {
-    const loading = await loadingController.create({ message: 'Loading...' });
-    await loading.present();
-    try {
-      const book = await getBook(bookId.value);
-      Object.assign(formData, book);
-    } catch (error) {
-      const toast = await toastController.create({
-        message: 'Failed to load book',
-        duration: 2000,
-        color: 'danger',
-      });
-      await toast.present();
-      router.push('/books');
-    } finally {
-      await loading.dismiss();
-    }
-  }
-});
 
 const handleSubmit = async () => {
   if (!formData.title || !formData.author) {
@@ -159,14 +133,10 @@ const handleSubmit = async () => {
       cover_image: formData.cover_image || undefined,
     };
     
-    if (isEditMode.value) {
-      await updateBook(bookId.value, bookData);
-    } else {
-      await createBook(bookData as Book);
-    }
+    await createBook(bookData as Book);
     
     const toast = await toastController.create({
-      message: `Book ${isEditMode.value ? 'updated' : 'added'} successfully`,
+      message: 'Book added successfully',
       duration: 2000,
       color: 'success',
     });
@@ -174,7 +144,7 @@ const handleSubmit = async () => {
     router.push('/books');
   } catch (error) {
     const toast = await toastController.create({
-      message: `Failed to ${isEditMode.value ? 'update' : 'add'} book`,
+      message: 'Failed to add book',
       duration: 2000,
       color: 'danger',
     });

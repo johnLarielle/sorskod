@@ -2,7 +2,9 @@ import { createRouter, createWebHistory } from '@ionic/vue-router';
 import { RouteRecordRaw } from 'vue-router';
 import HomePage from '../views/HomePage.vue'
 import BooksListPage from '../views/BooksListPage.vue'
-import AddEditBookPage from '../views/AddEditBookPage.vue'
+import AddBookPage from '../views/AddBookPage.vue'
+import EditBookPage from '../views/EditBookPage.vue'
+import DeleteBookPage from '../views/DeleteBookPage.vue'
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -22,12 +24,17 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: '/books/add',
     name: 'AddBook',
-    component: AddEditBookPage
+    component: AddBookPage
   },
   {
     path: '/books/edit/:id',
     name: 'EditBook',
-    component: AddEditBookPage
+    component: EditBookPage
+  },
+  {
+    path: '/books/delete/:id',
+    name: 'DeleteBook',
+    component: DeleteBookPage
   }
 ]
 
